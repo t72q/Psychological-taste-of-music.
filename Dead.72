@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تقييم الحالة النفسية مع أغاني</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #121212;
+            color: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            flex-direction: column;
+        }
+        .container {
+            text-align: center;
+            padding: 30px;
+            background-color: #333;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+        }
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: #ff6347;
+        }
+        .question {
+            font-size: 1.2rem;
+            margin: 20px 0;
+        }
+        .buttons {
+            margin-top: 20px;
+        }
+        button {
+            background-color: #ff6347;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 5px;
+            margin: 10px;
+        }
+        button:hover {
+            background-color: #e5533f;
+        }
+        .result {
+            margin-top: 20px;
+            font-size: 1.5rem;
+            color: #32cd32;
+        }
+        .song-recommendation {
+            margin-top: 30px;
+            font-size: 1.8rem;
+            color: #ffff00;
+        }
+        .song-list {
+            font-size: 1.2rem;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>اختبار الحالة النفسية مع أغاني</h1>
+    <div class="question" id="question">كيف تشعر الآن؟</div>
+    <div class="buttons">
+        <button onclick="setMood('happy')">مبتهج</button>
+        <button onclick="setMood('sad')">حزين</button>
+        <button onclick="setMood('angry')">غاضب</button>
+        <button onclick="setMood('neutral')">محايد</button>
+    </div>
+    <div class="result" id="result"></div>
+    <div class="song-recommendation" id="songRecommendation"></div>
+    <div id="spotifyPlayer"></div>
+</div>
+
+<script>
+    let mood = '';
+
+    const songs = {
+        happy: [
+            {
+                album: "In Rainbows",
+                tracks: [
+                    'Radiohead - 15 Step',
+                    'Radiohead - Jigsaw Falling Into Place',
+                    'Radiohead - Reckoner'
+                ]
+            },
+            {
+                album: "White Pony",
+                tracks: [
+                    'Deftones - Change (In the House of Flies)',
+                    'Deftones - Passenger',
+                    'Deftones - Digital Bath'
+                ]
+            },
+            {
+                album: "The Soft Parade",
+                tracks: [
+                    'The Doors - Touch Me',
+                    'The Doors - Love Street',
+                    'The Doors - Tell All The People'
+                ]
+            }
+        ],
+        sad: [
+            {
+                album: "OK Computer",
+                tracks: [
+                    'Radiohead - Street Spirit (Fade Out)',
+                    'Radiohead - No Surprises',
+                    'Radiohead - Karma Police'
+                ]
+            },
+            {
+                album: "Around The Fur",
+                tracks: [
+                    'Deftones - Be Quiet and Drive (Far Away)',
+                    'Deftones - Change (In the House of Flies)',
+                    'Deftones - Minerva'
+                ]
+            },
+            {
+                album: "Dreams of Reality",
+                tracks: [
+                    'Mazzy Star - Fade Into You',
+                    'Mazzy Star - Into Dust',
+                    'Mazzy Star - So Tonight That I Might See'
+                ]
+            }
+        ],
+        angry: [
+            {
+                album: "Hail to the Thief",
+                tracks: [
+                    'Radiohead - 2 + 2 = 5',
+                    'Radiohead - Bodysnatchers',
+                    'Radiohead - We Suck Young Blood'
+                ]
+            },
+            {
+                album: "Diamond Eyes",
+                tracks: [
+                    'Deftones - Diamond Eyes',
+                    'Deftones - Risk',
+                    'Deftones - Rocket Skates'
+                ]
+            },
+            {
+                album: "The Downward Spiral",
+                tracks: [
+                    'Nine Inch Nails - The Perfect Drug',
+                    'Nine Inch Nails - March of the Pigs',
+                    'Nine Inch Nails - Hurt'
+                ]
+            }
+        ],
+        neutral: [
+            {
+                album: "Kid A",
+                tracks: [
+                    'Radiohead - Everything In Its Right Place',
+                    'Radiohead - The National Anthem',
+                    'Radiohead - Idioteque'
+                ]
+            },
+            {
+                album: "Deftones",
+                tracks: [
+                    'Deftones - Minerva',
+                    'Deftones - Hexagram',
+                    'Deftones - Change (In the House of Flies)'
+                ]
+            },
+            {
+                album: "In the Court of the Crimson King",
+                tracks: [
+                    'King Crimson - 21st Century Schizoid Man',
+                    'King Crimson - Epitaph',
+                    'King Crimson - The Court of the Crimson King'
+                ]
+            }
+        ]
+    };
+
+    function setMood(userMood) {
+        mood = userMood;
+        let resultText = '';
+        let songList = '';
+
+        switch (mood) {
+            case 'happy':
+                resultText = 'يبدو أنك في حالة جيدة! دع الموسيقى تبقيك في هذه الحالة.';
+                songList = songs.happy.map(album => {
+                    return `<strong>${album.album}</strong>: <br>${album.tracks.join('<br>')}`;
+                }).join('<br><br>');
+                break;
+            case 'sad':
+                resultText = 'يبدو أنك حزين الآن. استمع إلى هذه الأغاني لتشعر بتحسن.';
+                songList = songs.sad.map(album => {
+                    return `<strong>${album.album}</strong>: <br>${album.tracks.join('<br>')}`;
+                }).join('<br><br>');
+                break;
+            case 'angry':
+                resultText = 'غضبك مفهوم! دع هذه الأغاني تساعدك على التنفيس.';
+                songList = songs.angry.map(album => {
+                    return `<strong>${album.album}</strong>: <br>${album.tracks.join('<br>')}`;
+                }).join('<br><br>');
+                break;
+            case 'neutral':
+                resultText = 'أنت في حالة محايدة. استمع لهذه الأغاني لتكون أكثر هدوءاً.';
+                songList = songs.neutral.map(album => {
+                    return `<strong>${album.album}</strong>: <br>${album.tracks.join('<br>')}`;
+                }).join('<br><br>');
+                break;
+        }
+
+        document.getElementById("result").innerText = resultText;
+        document.getElementById("songRecommendation").innerHTML = 'أغاني مقترحة:<br>' + songList;
+        embedSpotifyPlayer(mood);
+    }
+
+    function embedSpotifyPlayer(mood) {
+        const spotifyEmbedCode = {
+            happy: 'https://open.spotify.com/embed/track/3VXaC7lPaUleDqvhINwaVh',
+            sad: 'https://open.spotify.com/embed/track/2Z8aHqjbn7DiLMNIFhpQ6w',
+            angry: 'https://open.spotify.com/embed/track/6Y9p6Fq14TzHbyB4DW5gyq',
+            neutral: 'https://open.spotify.com/embed/track/0Rzqz0pbrsON9l6RSHyyR4'
+        };
+
+        document.getElementById("spotifyPlayer").innerHTML = `
+            <iframe src="${spotifyEmbedCode[mood]}" width="300" height="380" frameborder="0" allowtransparency="true" allow="encrypted-media"></iframe>
+        `;
+    }
+</script>
+
+</body>
+</html>
